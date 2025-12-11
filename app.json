@@ -41,6 +41,11 @@
     "plugins": [
       "expo-document-picker",
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1d8a3f48-fba8-498b-89c4-d339f207637c"
+      }
+    }
   }
 }
