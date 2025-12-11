@@ -1,4 +1,4 @@
-package com.opositast.app
+package com.testeate.app
 
 import android.app.Application
 import android.content.res.Configuration
