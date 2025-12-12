@@ -7,11 +7,19 @@ import {
   TouchableOpacity,
   RefreshControl
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { getResults } from '../utils/storage';
 import { useTheme } from '../context/ThemeContext';
-import { TrophyIcon, CheckCircleIcon, BooksIcon, MuscleIcon, ClipboardListIcon, ClipboardEditIcon, TimerIcon, XCircleIcon, getScoreIcon } from '../components/Icons';
+import { TrophyIcon, CheckCircleIcon, BooksIcon, MuscleIcon, ClipboardListIcon, ClipboardEditIcon, TimerIcon, XCircleIcon, ScoreResultIcon } from '../components/Icons';
 import { HistoryScreenSkeleton } from '../components/Skeleton';
+
+// Función auxiliar para obtener el color según la puntuación
+const getScoreColor = (score, theme) => {
+  if (score >= 70) return theme.colors.success;
+  if (score >= 50) return theme.colors.warning;
+  return theme.colors.error;
+};
 
 export default function HistoryScreen({ navigation }) {
   const { theme } = useTheme();
@@ -80,7 +88,9 @@ export default function HistoryScreen({ navigation }) {
       onPress={() => handleResultPress(item)}
     >
       <View style={styles.resultHeader}>
-        <View style={styles.resultEmoji}>{getScoreIcon(item.score, 28, theme)}</View>
+        <View style={styles.resultEmoji}>
+          <ScoreResultIcon size={28} color={getScoreColor(item.score, theme)} />
+        </View>
         <View style={styles.resultInfo}>
           <Text style={[styles.testName, { color: theme.colors.text }]} numberOfLines={1}>{item.testName}</Text>
           <Text style={[styles.dateText, { color: theme.colors.textSecondary }]}>{formatDate(item.completedAt)}</Text>
@@ -154,7 +164,8 @@ export default function HistoryScreen({ navigation }) {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['bottom']}>
+      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Resumen rápido */}
       {results.length > 0 && (
         <View style={[styles.summaryCard, { backgroundColor: theme.colors.primary }]}>
@@ -188,10 +199,14 @@ export default function HistoryScreen({ navigation }) {
         }
       />
     </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

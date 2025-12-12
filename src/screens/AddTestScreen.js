@@ -10,8 +10,9 @@ import {
   ActivityIndicator,
   Modal
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { parseTextContent, validateTestFormat } from '../utils/pdfParser';
 import { parseTextTest, validateTextTest } from '../utils/textParser';
 import { saveTest } from '../utils/storage';
@@ -87,7 +88,7 @@ export default function AddTestScreen({ navigation }) {
         setPdfFileName(file.name);
         
         const base64 = await FileSystem.readAsStringAsync(file.uri, {
-          encoding: FileSystem.EncodingType.Base64,
+          encoding: 'base64',
         });
         
         setPdfBase64(base64);
@@ -234,12 +235,13 @@ export default function AddTestScreen({ navigation }) {
   };
 
   return (
-    <ScrollView 
-      style={[styles.container, { backgroundColor: theme.colors.background }]} 
-      contentContainerStyle={styles.content}
-      nestedScrollEnabled={true}
-      keyboardShouldPersistTaps="handled"
-    >
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['bottom']}>
+      <ScrollView 
+        style={[styles.container, { backgroundColor: theme.colors.background }]} 
+        contentContainerStyle={styles.content}
+        nestedScrollEnabled={true}
+        keyboardShouldPersistTaps="handled"
+      >
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Nombre del Test</Text>
         <TextInput
@@ -392,10 +394,14 @@ export default function AddTestScreen({ navigation }) {
         </View>
       </Modal>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

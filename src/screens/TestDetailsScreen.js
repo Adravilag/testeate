@@ -7,9 +7,10 @@ import {
   Alert,
   ScrollView
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getTestById } from '../utils/storage';
 import { useTheme } from '../context/ThemeContext';
-import { BookOpenIcon, ClipboardEditIcon, SettingsIcon } from '../components/Icons';
+import { BookOpenIcon, ClipboardEditIcon, SettingsIcon, EditIcon } from '../components/Icons';
 import { TestDetailsSkeleton } from '../components/Skeleton';
 
 export default function TestDetailsScreen({ route, navigation }) {
@@ -21,6 +22,14 @@ export default function TestDetailsScreen({ route, navigation }) {
   useEffect(() => {
     loadTest();
   }, []);
+
+  // Recargar test cuando se vuelve de otra pantalla (ej: ManageQuestions)
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      loadTest();
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const loadTest = async () => {
     try {
@@ -57,12 +66,13 @@ export default function TestDetailsScreen({ route, navigation }) {
   }
 
   return (
-    <ScrollView 
-      style={[styles.container, { backgroundColor: theme.colors.background }]} 
-      nestedScrollEnabled={true}
-      contentContainerStyle={styles.contentContainer}
-    >
-      <View style={[styles.header, { backgroundColor: theme.colors.primary }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['bottom']} mode="padding">
+      <ScrollView 
+        style={styles.scrollView} 
+        nestedScrollEnabled={true}
+        contentContainerStyle={styles.contentContainer}
+      >
+        <View style={[styles.header, { backgroundColor: theme.colors.primary }]}>
         <Text style={styles.testName}>{test.name}</Text>
         <Text style={styles.testInfo}>
           {test.questions.length} preguntas
@@ -113,6 +123,14 @@ export default function TestDetailsScreen({ route, navigation }) {
           <SettingsIcon size={20} color={theme.colors.textSecondary} />
           <Text style={[styles.optionText, { color: theme.colors.text }]}> Editar respuestas correctas</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.optionButton, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, marginTop: 10 }]}
+          onPress={() => navigation.navigate('ManageQuestions', { testId })}
+        >
+          <EditIcon size={20} color={theme.colors.textSecondary} />
+          <Text style={[styles.optionText, { color: theme.colors.text }]}> Gestionar preguntas</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.previewSection}>
@@ -132,6 +150,7 @@ export default function TestDetailsScreen({ route, navigation }) {
         )}
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -139,8 +158,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scrollView: {
+    flex: 1,
+  },
   contentContainer: {
-    paddingBottom: 40,
+    paddingBottom: 20,
   },
   loadingContainer: {
     flex: 1,

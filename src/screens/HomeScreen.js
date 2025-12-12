@@ -9,6 +9,7 @@ import {
   RefreshControl
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTests, deleteTest, isTestConfigured, calculateTestStats } from '../utils/storage';
 import { useTheme } from '../context/ThemeContext';
 import { BooksIcon, SunIcon, MoonIcon, ClipboardListIcon, ChartBarIcon } from '../components/Icons';
@@ -16,6 +17,7 @@ import { HomeScreenSkeleton } from '../components/Skeleton';
 
 export default function HomeScreen({ navigation }) {
   const { theme, isDark, toggleTheme } = useTheme();
+  const insets = useSafeAreaInsets();
   const [tests, setTests] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState({});
@@ -132,7 +134,8 @@ export default function HomeScreen({ navigation }) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['bottom']}>
+      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {loading ? (
         <HomeScreenSkeleton />
       ) : tests.length === 0 ? (
@@ -157,7 +160,7 @@ export default function HomeScreen({ navigation }) {
       
       {/* Botón de tema */}
       <TouchableOpacity
-        style={[styles.fabTheme, { backgroundColor: isDark ? theme.colors.fabThemeDark : theme.colors.fabThemeLight }]}
+        style={[styles.fabTheme, { backgroundColor: isDark ? theme.colors.fabThemeDark : theme.colors.fabThemeLight, bottom: 210 + insets.bottom }]}
         onPress={toggleTheme}
       >
         {isDark ? <SunIcon size={24} color={theme.colors.fabThemeIcon} /> : <MoonIcon size={24} color={theme.colors.fabThemeIcon} />}
@@ -165,7 +168,7 @@ export default function HomeScreen({ navigation }) {
       
       {/* Botón de historial */}
       <TouchableOpacity
-        style={[styles.fabHistory, { backgroundColor: theme.colors.primary }]}
+        style={[styles.fabHistory, { backgroundColor: theme.colors.primary, bottom: 150 + insets.bottom }]}
         onPress={() => navigation.navigate('History')}
       >
         <ClipboardListIcon size={24} color={theme.colors.textInverse} />
@@ -173,23 +176,27 @@ export default function HomeScreen({ navigation }) {
       
       {/* Botón de estadísticas */}
       <TouchableOpacity
-        style={[styles.fabStats, { backgroundColor: theme.colors.success }]}
+        style={[styles.fabStats, { backgroundColor: theme.colors.success, bottom: 90 + insets.bottom }]}
         onPress={() => navigation.navigate('Stats')}
       >
         <ChartBarIcon size={24} color={theme.colors.textInverse} />
       </TouchableOpacity>
       
       <TouchableOpacity
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+        style={[styles.fab, { backgroundColor: theme.colors.primary, bottom: 20 + insets.bottom }]}
         onPress={() => navigation.navigate('AddTest')}
       >
         <Text style={[styles.fabText, { color: theme.colors.textInverse }]}>+</Text>
       </TouchableOpacity>
     </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

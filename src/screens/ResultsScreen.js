@@ -7,11 +7,19 @@ import {
   ScrollView,
   Share
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { 
   ChevronDownIcon, ChevronRightIcon, RefreshIcon, HomeIcon, ShareIcon,
-  getScoreIcon 
+  ScoreResultIcon, getScoreIcon 
 } from '../components/Icons';
+
+// Función auxiliar para obtener el color según la puntuación
+const getScoreColor = (score, theme) => {
+  if (score >= 70) return theme.colors.success;
+  if (score >= 50) return theme.colors.warning;
+  return theme.colors.error;
+};
 
 export default function ResultsScreen({ route, navigation }) {
   const { theme } = useTheme();
@@ -40,14 +48,17 @@ export default function ResultsScreen({ route, navigation }) {
   };
 
   return (
-    <ScrollView 
-      style={[styles.container, { backgroundColor: theme.colors.background }]} 
-      nestedScrollEnabled={true}
-      contentContainerStyle={styles.contentContainer}
-    >
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]} edges={['bottom']}>
+      <ScrollView 
+        style={[styles.container, { backgroundColor: theme.colors.background }]} 
+        nestedScrollEnabled={true}
+        contentContainerStyle={styles.contentContainer}
+      >
       {/* Score Card */}
       <View style={[styles.scoreCard, { borderColor: theme.colors.success, backgroundColor: theme.colors.card }]}>
-        <View style={styles.emoji}>{getScoreIcon(result.score, 48, theme)}</View>
+        <View style={styles.emoji}>
+          <ScoreResultIcon size={48} color={getScoreColor(result.score, theme)} />
+        </View>
         <Text style={[styles.score, { color: theme.colors.success }]}>
           {result.score.toFixed(1)}%
         </Text>
@@ -103,8 +114,8 @@ export default function ResultsScreen({ route, navigation }) {
       </View>
 
       {/* Performance Message */}
-      <View style={[styles.messageCard, { backgroundColor: getScoreColor(result.score) + '15' }]}>
-        <Text style={[styles.messageText, { color: getScoreColor(result.score) }]}>
+      <View style={[styles.messageCard, { backgroundColor: getScoreColor(result.score, theme) + '15' }]}>
+        <Text style={[styles.messageText, { color: getScoreColor(result.score, theme) }]}>
           {result.score >= 90
             ? '¡Excelente! Estás muy bien preparado/a.'
             : result.score >= 70
@@ -292,10 +303,14 @@ export default function ResultsScreen({ route, navigation }) {
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

@@ -44,9 +44,18 @@ export default function TakeTestScreen({ route, navigation }) {
   // Auto-scroll horizontal de indicadores de estado cuando cambia la pregunta
   useEffect(() => {
     if (statusScrollViewRef.current && test) {
-      const DOT_WIDTH = 40; // 32 width + 8 margin
-      const scrollX = Math.max(0, currentIndex * DOT_WIDTH - 120);
-      statusScrollViewRef.current.scrollTo({ x: scrollX, animated: true });
+      // Pequeño delay para asegurar que el layout esté completo
+      const timer = setTimeout(() => {
+        const DOT_WIDTH = 28; // ancho del dot
+        const GAP = 6; // gap entre dots
+        const ITEM_WIDTH = DOT_WIDTH + GAP;
+        const CONTAINER_WIDTH = 280; // ancho aproximado visible del contenedor
+        
+        // Centrar el elemento actual en el scroll
+        const targetX = Math.max(0, (currentIndex * ITEM_WIDTH) - (CONTAINER_WIDTH / 2) + (DOT_WIDTH / 2));
+        statusScrollViewRef.current.scrollTo({ x: targetX, animated: true });
+      }, 50);
+      return () => clearTimeout(timer);
     }
   }, [currentIndex, test]);
 
@@ -439,7 +448,7 @@ export default function TakeTestScreen({ route, navigation }) {
                   : 'Respuesta Incorrecta'
                 }
               </Text>
-              {userAnswer !== currentQuestion.correctAnswer && (
+              {userAnswer !== currentQuestion.correctAnswer && currentQuestion.correctAnswer && (
                 <Text style={[styles.feedbackSubtext, { color: theme.colors.textSecondary }]}>
                   La respuesta correcta es: {currentQuestion.correctAnswer.toUpperCase()}
                 </Text>

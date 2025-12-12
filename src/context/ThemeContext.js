@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const THEME_KEY = '@testeate_theme';
@@ -188,7 +189,9 @@ const darkTheme = {
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [isDark, setIsDark] = useState(false);
+  // Usar el tema del sistema como valor inicial para evitar destellos
+  const systemColorScheme = Appearance.getColorScheme();
+  const [isDark, setIsDark] = useState(systemColorScheme === 'dark');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

@@ -28,11 +28,21 @@ export default function ConfigureAnswersScreen({ route, navigation }) {
   // Auto-scroll horizontal de tabs cuando cambia la pregunta
   useEffect(() => {
     if (tabsListRef.current && test) {
-      const TAB_WIDTH = 52; // 44 width + 8 margin
-      tabsListRef.current.scrollToOffset({
-        offset: Math.max(0, currentIndex * TAB_WIDTH - 100),
-        animated: true
-      });
+      // Pequeño delay para asegurar que el layout esté completo
+      const timer = setTimeout(() => {
+        const TAB_WIDTH = 44; // ancho del tab
+        const MARGIN = 8; // marginHorizontal * 2
+        const ITEM_WIDTH = TAB_WIDTH + MARGIN;
+        const CONTAINER_WIDTH = 300; // ancho aproximado visible del contenedor
+        
+        // Centrar el elemento actual en el scroll
+        const targetOffset = Math.max(0, (currentIndex * ITEM_WIDTH) - (CONTAINER_WIDTH / 2) + (TAB_WIDTH / 2));
+        tabsListRef.current.scrollToOffset({
+          offset: targetOffset,
+          animated: true
+        });
+      }, 50);
+      return () => clearTimeout(timer);
     }
   }, [currentIndex, test]);
 

@@ -1,5 +1,5 @@
-import React from 'react';
-import { LogBox } from 'react-native';
+import React, { useMemo } from 'react';
+import { LogBox, Platform, StatusBar as RNStatusBar, View } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
@@ -14,6 +14,7 @@ import ResultsScreen from './src/screens/ResultsScreen';
 import TestDetailsScreen from './src/screens/TestDetailsScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
+import ManageQuestionsScreen from './src/screens/ManageQuestionsScreen';
 
 // Ignorar warnings de scroll anidado en Android (son warnings conocidos, no errores)
 LogBox.ignoreLogs([
@@ -26,7 +27,7 @@ const Stack = createNativeStackNavigator();
 function AppNavigator() {
   const { theme, isDark } = useTheme();
   
-  const navigationTheme = {
+  const navigationTheme = useMemo(() => ({
     ...(isDark ? DarkTheme : DefaultTheme),
     colors: {
       ...(isDark ? DarkTheme : DefaultTheme).colors,
@@ -36,11 +37,11 @@ function AppNavigator() {
       border: theme.colors.border,
       primary: theme.colors.primary,
     },
-  };
+  }), [isDark, theme]);
 
   return (
     <NavigationContainer theme={navigationTheme}>
-      <StatusBar style="light" />
+      <StatusBar style={isDark ? 'light' : 'dark'} translucent backgroundColor="transparent" />
       <Stack.Navigator
         initialRouteName="Home"
         screenOptions={{
@@ -51,6 +52,15 @@ function AppNavigator() {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
+          headerShadowVisible: true,
+          headerBackTitleVisible: false,
+          // Asegurar que el header respete el safe area en Android
+          headerStatusBarHeight: Platform.OS === 'android' ? RNStatusBar.currentHeight : undefined,
+          // Evitar destello blanco en transiciones
+          contentStyle: {
+            backgroundColor: theme.colors.background,
+          },
+          animation: 'fade',
         }}
       >
         <Stack.Screen 
@@ -93,8 +103,25 @@ function AppNavigator() {
           component={HistoryScreen} 
           options={{ title: 'Historial' }}
         />
+        <Stack.Screen 
+          name="ManageQuestions" 
+          component={ManageQuestionsScreen} 
+          options={{ title: 'Gestionar Preguntas' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+// Wrapper que usa el tema cargado para el fondo
+function ThemedApp() {
+  const { theme, isLoading } = useTheme();
+  
+  // Mientras carga, mostrar pantalla con el color del tema actual
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      {!isLoading && <AppNavigator />}
+    </View>
   );
 }
 
@@ -102,7 +129,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AppNavigator />
+        <ThemedApp />
       </ThemeProvider>
     </SafeAreaProvider>
   );
